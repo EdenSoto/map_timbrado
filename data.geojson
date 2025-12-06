@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "NOMBDEP": "LIMA",
+        "NOMBPROV": "LIMA",
+        "NOMBDIST": "MIRAFLORES",
+        "Sitio": "Ejemplo Sitio 1",
+        "DIVICAU": "DIV001",
+        "CTO": "CTO123",
+        "RUTA": "RUTA-A",
+        "FECHA": "2025-11-28"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.03,
+          -12.1214
+        ]
+      }
+    }
+  ]
+}

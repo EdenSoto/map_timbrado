@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Mapa Público - Actualizable</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div id="map"></div>
+<button class="locate-btn" id="locateBtn">📍 Ubicarme</button>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Leaflet markercluster (optional, improves many points) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+<script>
+  // Asunción: en tu CSV las columnas son:
+  // NOMBDEP, NOMBPROV, NOMBDIST, Sitio, DIVICAU, CTO, X, Y, RUTA, FECHA
+  // Asumimos X = longitud (lon), Y = latitud (lat).
+  // Si está al revés, cambia el orden al crear el GeoJSON.
+
+  var map = L.map('map').setView([-12.05, -77.05], 11); // Centro por defecto (Lima)
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  // Cargar GeoJSON local (data.geojson) — GitHub Pages servirá este archivo desde el mismo repo.
+  fetch('data.geojson')
+    .then(function(resp){ return resp.json(); })
+    .then(function(geojson){
+      var markers = L.markerClusterGroup();
+      L.geoJSON(geojson, {
+        pointToLayer: function(feature, latlng){
+          return L.marker(latlng);
+        },
+        onEachFeature: function(feature, layer){
+          var p = feature.properties || {};
+          var html = '<b>' + (p.Sitio || 'Sin Sitio') + '</b><br/>' +
+                     (p.NOMBDEP ? ('Departamento: ' + p.NOMBDEP + '<br/>') : '') +
+                     (p.NOMBPROV ? ('Provincia: ' + p.NOMBPROV + '<br/>') : '') +
+                     (p.NOMBDIST ? ('Distrito: ' + p.NOMBDIST + '<br/>') : '') +
+                     (p.DIVICAU ? ('DIVICAU: ' + p.DIVICAU + '<br/>') : '') +
+                     (p.CTO ? ('CTO: ' + p.CTO + '<br/>') : '') +
+                     (p.RUTA ? ('Ruta: ' + p.RUTA + '<br/>') : '') +
+                     (p.FECHA ? ('Fecha: ' + p.FECHA + '<br/>') : '');
+          layer.bindPopup(html);
+        }
+      }).eachLayer(function(l){ markers.addLayer(l); });
+
+      map.addLayer(markers);
+      // Ajustar vista al bounds si hay features
+      try {
+        var bounds = L.geoJSON(geojson).getBounds();
+        if (bounds.isValid && !bounds.isEmpty()) map.fitBounds(bounds, {maxZoom: 15});
+      } catch(e){}
+    })
+    .catch(function(err){
+      console.error('No se pudo cargar data.geojson:', err);
+    });
+
+  // Botón ubicar
+  document.getElementById('locateBtn').addEventListener('click', function(){
+    map.locate({setView: true, maxZoom: 17});
+  });
+
+  map.on('locationfound', function(e){
+    var radius = e.accuracy || 0;
+    L.marker(e.latlng).addTo(map).bindPopup("Estás aquí (aprox. " + Math.round(radius) + " m)").openPopup();
+    L.circle(e.latlng, radius).addTo(map);
+  });
+
+  map.on('locationerror', function(){
+    alert('No fue posible obtener tu ubicación. Revisa permisos del navegador.');
+  });
+</script>
+</body>
+</html>

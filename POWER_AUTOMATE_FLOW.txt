@@ -1,0 +1,11 @@
+Power Automate - flujo (resumen)
+
+1) Trigger: When a file is created or modified in OneDrive/SharePoint (carpeta de CSV diarios).
+2) Action: Get file content.
+3) Action: (Opcional) Convertir encoding si es necesario.
+4) Action: HTTP request to a small Azure Function / GitHub API OR
+   - Use 'Create file' in a GitHub repo connector (necesitas configurar acceso) OR
+   - Use 'Create file' in OneDrive for Business (public) and usar el link público en el mapa.
+5) Si no quieres GitHub API, una alternativa simple:
+   - Flow ejecuta un Azure Function (o Power Automate Desktop script) que convierte CSV->GeoJSON (usando Python) y luego escribe data.geojson directamente en el repo de GitHub via la API.
+6) Permisos: si el mapa es público, data.geojson debe estar accesible públicamente (raw.githubusercontent.com o carpeta pública de SharePoint con link directo).
